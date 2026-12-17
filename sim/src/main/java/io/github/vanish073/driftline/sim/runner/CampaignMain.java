@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.BiConsumer;
 
 /**
  * {@code ./gradlew :sim:campaign --args="--from 1 --count 10000 --threads 8 --profile pr"} (DESIGN §11.12).
@@ -92,40 +93,42 @@ public final class CampaignMain {
 
         System.out.printf(Locale.ROOT, "campaign: profile=%s seeds=%d..%d (%d) shard=%d/%d threads=%d corpus=%d double-run=%d%n",
                 profile.id(), first, first + n - 1, n, shard, shards, threads, corpus, Math.min(doubleRun, n));
-        long started = System.nanoTime();
-        List<RunResult> results = runAll(jobs, threads);
-        double seconds = (System.nanoTime() - started) / 1e9;
-
+        // Each result is folded in as it comes, in job order, and then dropped: only failing runs are kept, to be
+        // reported once the timing stops. Holding every result until the end took about 39 KB a seed (the trace tail
+        // and the stats), about 780 MB for a 20,000-seed CI shard, over the task's 768 MB heap (D103).
         List<String> failures = new ArrayList<>();
+        List<Job> failedJobs = new ArrayList<>();
+        List<RunResult> failedRuns = new ArrayList<>();
         TreeMap<Long, String> digestBySeed = new TreeMap<>();
         TreeMap<String, Long> totals = new TreeMap<>();
-        long campaignSeeds = 0;
-        long failedSeeds = 0;
-        long failedCorpus = 0;
-        for (int i = 0; i < jobs.size(); i++) {
-            Job job = jobs.get(i);
-            RunResult r = results.get(i);
+        long[] counts = new long[3];   // campaign seeds, failed campaign seeds, failed corpus seeds
+        long started = System.nanoTime();
+        runEach(jobs, threads, (job, r) -> {
             if (job.origin().equals("double-run")) {
                 String firstDigest = digestBySeed.get(job.seed());
                 if (!r.digest().equals(firstDigest)) {
                     failures.add("INV-DETERMINISTIC seed " + job.seed() + ": " + firstDigest + " then " + r.digest());
                 }
-                continue;
+                return;
             }
             if (job.origin().equals("campaign")) {
-                campaignSeeds++;
+                counts[0]++;
                 digestBySeed.put(job.seed(), r.digest());
                 r.stats().forEach((k, v) -> totals.merge(k, v, Long::sum));
             }
             if (!r.passed()) {
-                failures.add(report(job, r));
-                if (job.origin().equals("campaign")) {
-                    failedSeeds++;
-                } else {
-                    failedCorpus++;
-                }
+                failedJobs.add(job);
+                failedRuns.add(r);
+                counts[job.origin().equals("campaign") ? 1 : 2]++;
             }
+        });
+        double seconds = (System.nanoTime() - started) / 1e9;
+        for (int i = 0; i < failedJobs.size(); i++) {
+            failures.add(report(failedJobs.get(i), failedRuns.get(i)));
         }
+        long campaignSeeds = counts[0];
+        long failedSeeds = counts[1];
+        long failedCorpus = counts[2];
         if (digests != null) {
             List<String> lines = new ArrayList<>();
             digestBySeed.forEach((seed, d) -> lines.add(seed + " " + d));
@@ -193,18 +196,29 @@ public final class CampaignMain {
         return jobs;
     }
 
+    /** Every job's result, in job order (for small batches: the canary search). */
     static List<RunResult> runAll(List<Job> jobs, int threads) throws Exception {
+        List<RunResult> results = new ArrayList<>();
+        runEach(jobs, threads, (job, r) -> results.add(r));
+        return results;
+    }
+
+    /**
+     * Runs the jobs on {@code threads} threads and hands each result to {@code each} in job order, on the calling
+     * thread, as soon as it and every earlier one are done. A result handed over is no longer referenced here.
+     */
+    static void runEach(List<Job> jobs, int threads, BiConsumer<Job, RunResult> each) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         try {
-            List<Future<RunResult>> futures = new ArrayList<>();
+            List<Future<RunResult>> futures = new ArrayList<>(jobs.size());
             for (Job job : jobs) {
                 futures.add(pool.submit(() -> Simulation.run(job.seed(), job.profile(), job.canaries(), false)));
             }
-            List<RunResult> results = new ArrayList<>();
-            for (Future<RunResult> f : futures) {
-                results.add(f.get());
+            for (int i = 0; i < futures.size(); i++) {
+                RunResult r = futures.get(i).get();
+                futures.set(i, null);   // a done future holds its result
+                each.accept(jobs.get(i), r);
             }
-            return results;
         } finally {
             pool.shutdownNow();
         }
