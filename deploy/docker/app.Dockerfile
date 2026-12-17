@@ -4,7 +4,12 @@
 #
 # The OpenTelemetry Java agent (DESIGN §13, D78) is fetched from Maven Central and checked against its SHA-256 (whose
 # SHA-1 matches the one Central publishes). It is loaded always and stays off unless OTEL_JAVAAGENT_ENABLED=true.
-FROM eclipse-temurin:21.0.13_9-jre-noble@sha256:0d57a8e90c2bb844c5a8e1b2b71e11eff06dad7edcfd803cd21ed4ae203b2515
+FROM eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+# glibc from Ubuntu's security updates (D102): CVE-2026-136270 is fixed in 2.39-0ubuntu8.13, and the base image still
+# ships 8.12. Drop this upgrade once the base image carries the fix.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade libc6 libc-bin locales \
+    && rm -rf /var/lib/apt/lists/*
 # A fixed numeric user, so Kubernetes can check runAsNonRoot (D80).
 RUN groupadd --system --gid 10001 driftline \
     && useradd --system --uid 10001 --gid driftline --no-create-home --shell /usr/sbin/nologin driftline \
