@@ -6,6 +6,7 @@ import io.github.vanish073.driftline.core.breaks.BreakLifecycle;
 import io.github.vanish073.driftline.core.breaks.BreakState;
 import io.github.vanish073.driftline.core.breaks.BreakTransition;
 import io.github.vanish073.driftline.core.breaks.BreakType;
+import io.github.vanish073.driftline.core.event.EventEnvelope;
 import io.github.vanish073.driftline.core.event.EventType;
 import io.github.vanish073.driftline.core.id.MerchantId;
 import io.github.vanish073.driftline.core.id.PaymentId;
@@ -13,6 +14,7 @@ import io.github.vanish073.driftline.core.ledger.AccountCode;
 import io.github.vanish073.driftline.core.ledger.CauseType;
 import io.github.vanish073.driftline.core.ledger.Entry;
 import io.github.vanish073.driftline.core.ledger.LedgerTxn;
+import io.github.vanish073.driftline.core.matcher.LogRecord;
 import io.github.vanish073.driftline.core.matcher.MatcherConfig;
 import io.github.vanish073.driftline.core.order.OrderTransition;
 import io.github.vanish073.driftline.core.payment.PaymentStatus;
@@ -121,6 +123,7 @@ public final class Invariants {
 
     private final InMemoryStore store;
     private final FakeBank bank;
+    private final SimLog log;
     private final List<String> anomalies = new ArrayList<>();
     private int ledgerSeen;
     private int paymentSeen;
@@ -149,10 +152,14 @@ public final class Invariants {
     private long coveredByUnresolvedBatch;
     private final TreeMap<String, Long> detectionLag = new TreeMap<>();
 
-    /** @param reusedKeys the keys the world's buggy clients reused (MERCHANT_KEY_REUSE), per merchant and key */
-    public Invariants(InMemoryStore store, FakeBank bank, Supplier<Set<String>> reusedKeys) {
+    /**
+     * @param log the event log, read to tell one event processed twice from a second file (D105)
+     * @param reusedKeys the keys the world's buggy clients reused (MERCHANT_KEY_REUSE), per merchant and key
+     */
+    public Invariants(InMemoryStore store, FakeBank bank, SimLog log, Supplier<Set<String>> reusedKeys) {
         this.store = store;
         this.bank = bank;
+        this.log = log;
         this.reusedKeys = reusedKeys;
     }
 
@@ -497,6 +504,21 @@ public final class Invariants {
         return Optional.empty();
     }
 
+    /** Whether some record of {@code merchant} with {@code eventKey} is on the log more than once with the same payload. */
+    private boolean repeatedOnLog(MerchantId merchant, String eventKey) {
+        TreeSet<String> payloads = new TreeSet<>();
+        for (int p = 0; p < log.partitionCount(); p++) {
+            for (LogRecord r : log.read(p, 0, Math.toIntExact(log.endOffset(p)))) {
+                EventEnvelope e = r.envelope();
+                if (e.merchantId().equals(merchant) && e.eventKey().equals(eventKey)
+                        && !payloads.add(e.payloadSha256().hex())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static TreeSet<String> merchantsWithBank(TreeMap<String, Long> a, TreeMap<String, Long> b) {
         TreeSet<String> all = new TreeSet<>(a.keySet());
         all.addAll(b.keySet());
@@ -520,7 +542,15 @@ public final class Invariants {
                     + " " + b.evidence() + ", which the world never causes", now));
         }
         if (b.type() == BreakType.FILE_CONFLICT && !b.evidence().containsKey("file_id")) {
-            // Raised by the matcher's own guard, not by the worker at upload: a refused file reached the log.
+            // Raised by the matcher's own guard, not by the worker at upload. If the line's event is on the log twice
+            // with the same content, it is one event the matcher processed a second time, not a second file (D105).
+            String eventKey = b.evidence().get("event_key");
+            if (eventKey != null && repeatedOnLog(b.merchantId(), eventKey)) {
+                return Optional.of(new Violation(EVENT_ONCE, "event " + eventKey + " reached the settlement records"
+                        + " twice (the matcher's guard raised FILE_CONFLICT " + b.merchantId() + "/" + b.subjectKey()
+                        + " " + b.evidence() + ")", now));
+            }
+            // Otherwise a refused file reached the log.
             return Optional.of(new Violation(NO_ANOMALY, "FILE_CONFLICT " + b.merchantId() + "/" + b.subjectKey()
                     + " raised by the matcher: a file the worker should have refused reached the log", now));
         }
@@ -715,16 +745,21 @@ public final class Invariants {
         return new TreeSet<>(detected);
     }
 
-    public Optional<Violation> atEnd(long now, SimLog log, long undeliveredWorldMessages) {
+    /**
+     * The end-of-run checks. Records appended to the log from {@code judgedBefore} on, and world messages first sent
+     * from then, are not judged: the run may end before the matcher's next turn (D87, D104).
+     */
+    public Optional<Violation> atEnd(long now, long judgedBefore, long undeliveredWorldMessages) {
         Optional<Violation> step = afterStep(now);
         if (step.isPresent()) {
             return step;
         }
         for (int p = 0; p < log.partitionCount(); p++) {
             long committed = store.committedOffset(p);
-            if (committed != log.endOffset(p)) {
+            long judged = log.endOffsetBefore(p, judgedBefore);
+            if (committed < judged) {
                 return Optional.of(new Violation(DRAINED, "partition " + p + " stopped at offset " + committed
-                        + " of " + log.endOffset(p), now));
+                        + " of " + log.endOffset(p) + " (" + judged + " appended before the cut-off)", now));
             }
         }
         if (undeliveredWorldMessages != 0) {

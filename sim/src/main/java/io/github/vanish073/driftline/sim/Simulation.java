@@ -128,11 +128,11 @@ public final class Simulation {
                 + " partitions=" + partitions + " canaries=" + canaries.enabled() + " swarm=" + swarm);
 
         InMemoryStore store = new InMemoryStore(canaries);
-        SimLog log = new SimLog(partitions);
+        SimLog log = new SimLog(partitions, scheduler::now);
         SimNetwork network = new SimNetwork(scheduler, networkRng, faults);
         FakeBank bank = new FakeBank();
         TreeMap<MerchantId, FakeMerchant> merchants = new TreeMap<>();
-        Invariants invariants = new Invariants(store, bank, () -> reusedKeys(merchants));
+        Invariants invariants = new Invariants(store, bank, log, () -> reusedKeys(merchants));
 
         List<MerchantId> merchantIds = new ArrayList<>();
         TreeMap<MerchantId, byte[]> secrets = new TreeMap<>();
@@ -253,7 +253,7 @@ public final class Simulation {
             }
             if (violation.isEmpty()) {
                 long judgedBefore = endMillis - Delivery.DRAIN_GRACE_MILLIS;
-                violation = invariants.atEnd(scheduler.now(), log, gateway.undelivered(judgedBefore)
+                violation = invariants.atEnd(scheduler.now(), judgedBefore, gateway.undelivered(judgedBefore)
                         + feed.undelivered(judgedBefore)
                         + merchants.values().stream().mapToLong(m -> m.undelivered(judgedBefore)).sum());
             }
