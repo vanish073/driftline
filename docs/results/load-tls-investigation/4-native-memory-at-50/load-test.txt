@@ -1,0 +1,188 @@
+# scripts/load-test.sh, 2026-12-25T13:42:36Z, commit e6de69d+uncommitted
+# host: Linux 6.6.87.2-microsoft-standard-WSL2, 12 cores, 3 GB RAM; Compose profile core plus Prometheus; LOAD_RATES="50" LOAD_STEP_SECONDS=600
+# containers: driftline (every role in one JVM, -Xms256m -Xmx256m SerialGC, 512 MB), Kafka 640 MB, PostgreSQL 256 MB, sandbox 256 MB, Prometheus 160 MB; generator -Xmx192m
+wrote deploy/compose/.dev/bootstrap.json (first settlement date 2026-12-27)
+ Image driftline-app:dev Building 
+ Image driftline-app:dev Building 
+ Image driftline-sandbox:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.40kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load build definition from app.Dockerfile
+#2 transferring dockerfile: 1.95kB 0.0s done
+#2 DONE 0.0s
+
+#3 [sandbox internal] load build definition from sandbox.Dockerfile
+#3 transferring dockerfile: 899B 0.0s done
+#3 DONE 0.1s
+
+#4 [sandbox internal] load metadata for docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+#4 ...
+
+#5 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#4 [sandbox internal] load metadata for docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+#4 DONE 2.7s
+
+#6 [migrate internal] load .dockerignore
+#6 transferring context: 187B 0.0s done
+#6 DONE 0.2s
+
+#7 [sandbox internal] load build context
+#7 DONE 0.0s
+
+#8 [migrate internal] load build context
+#8 DONE 0.0s
+
+#9 [migrate 1/5] FROM docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+#9 ...
+
+#10 [migrate 5/6] ADD --chmod=444     --checksum=sha256:e43a270df53c6f423e0ab157be9c27ccc01d5dc3232e162fe54777573db2f149     https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.33.1/opentelemetry-javaagent-2.33.1.jar     /app/otel/opentelemetry-javaagent.jar
+#10 DONE 0.0s
+
+#9 [driftline 1/5] FROM docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+#9 resolve docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060
+#9 resolve docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060 1.0s done
+#9 resolve docker.io/library/eclipse-temurin:21.0.13_9-jre-noble@sha256:b4f9d2a0bc273417cf5219b7b832bbf0493ed500b7b57d5001d9f83374659060 1.0s done
+#9 DONE 1.0s
+
+#8 [migrate internal] load build context
+#8 transferring context: 147B 0.0s done
+#8 DONE 1.6s
+
+#7 [sandbox internal] load build context
+#7 transferring context: 775B 0.5s done
+#7 DONE 2.4s
+
+#11 [driftline 4/6] WORKDIR /app
+#11 CACHED
+
+#12 [driftline 3/6] RUN groupadd --system --gid 10001 driftline     && useradd --system --uid 10001 --gid driftline --no-create-home --shell /usr/sbin/nologin driftline     && mkdir -p /app/otel
+#12 CACHED
+
+#13 [driftline 5/6] ADD --chmod=444     --checksum=sha256:e43a270df53c6f423e0ab157be9c27ccc01d5dc3232e162fe54777573db2f149     https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.33.1/opentelemetry-javaagent-2.33.1.jar     /app/otel/opentelemetry-javaagent.jar
+#13 CACHED
+
+#14 [sandbox 3/5] RUN groupadd --system --gid 10001 sandbox     && useradd --system --uid 10001 --gid sandbox --no-create-home --shell /usr/sbin/nologin sandbox
+#14 CACHED
+
+#15 [sandbox 4/5] WORKDIR /app
+#15 CACHED
+
+#16 [sandbox 2/5] RUN apt-get update     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [sandbox 5/5] COPY sandbox/build/install/sandbox /app
+#17 CACHED
+
+#18 [migrate 6/6] COPY app/build/libs/app-0.1.0-SNAPSHOT.jar /app/driftline.jar
+#18 CACHED
+
+#19 [sandbox] exporting to image
+#19 exporting layers
+#19 exporting layers 0.0s done
+#19 exporting manifest sha256:234ae2c3abfc815d639bc8fa1b21a2379a5187f66b4414d210bbc52d221e65be 0.1s done
+#19 exporting config sha256:267117dafca18202a6137e8d5629ad4ddf44cd05b78aa3310cba67124392937a
+#19 exporting config sha256:267117dafca18202a6137e8d5629ad4ddf44cd05b78aa3310cba67124392937a 0.0s done
+#19 exporting attestation manifest sha256:c3547713207a603f05a56c7c1d23db1a460d957b9d8e6b4fc330bfd4d6bc3a5a
+#19 exporting attestation manifest sha256:c3547713207a603f05a56c7c1d23db1a460d957b9d8e6b4fc330bfd4d6bc3a5a 0.8s done
+#19 exporting manifest list sha256:3a85ffa8f3c307a325fdeea39ddbe4e31a6bedae4d9fb41698b5adf4e3c9f7f7
+#19 exporting manifest list sha256:3a85ffa8f3c307a325fdeea39ddbe4e31a6bedae4d9fb41698b5adf4e3c9f7f7 0.3s done
+#19 naming to docker.io/library/driftline-sandbox:dev
+#19 ...
+
+#20 [migrate] exporting to image
+#20 exporting layers 0.0s done
+#20 exporting manifest sha256:82ee55b507b72a566335b63323d8a25fc485cb6750fe36322625ab6e0f0ad751 0.0s done
+#20 exporting config sha256:f03adff4f49f8de9e6152b2a8f1fda8a180e55355ed08f19ab397b7ec8489422 0.1s done
+#20 exporting attestation manifest sha256:6c0365e522f5db1178889d628eb87d14c193cda36ef5ef267654f6b6d5a06f50 0.8s done
+#20 exporting manifest list sha256:a094c202cd7e78c50db1ee7f46d5ffe65aef232ba7064b711be987afe7871617 0.2s done
+#20 naming to docker.io/library/driftline-app:dev 0.0s done
+#20 unpacking to docker.io/library/driftline-app:dev 0.0s done
+#20 DONE 1.9s
+
+#19 [sandbox] exporting to image
+#19 naming to docker.io/library/driftline-sandbox:dev 0.0s done
+#19 unpacking to docker.io/library/driftline-sandbox:dev 0.0s done
+#19 DONE 2.0s
+
+#21 [driftline] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:d7b0f1aabc3e4eb9a2697b7d8029fbf7b884b24c41d4b9b81a0a54392988093f 0.1s done
+#21 exporting config sha256:a0b6221e6a6cabd5829906fa3fd4313e635fa665f4c3ac006899710d1d3ea529 0.0s done
+#21 exporting attestation manifest sha256:e377d7d5b9712c114630578e209a4b65238843a1329fb590b04516dc40ee0b07 0.7s done
+#21 exporting manifest list sha256:690510860dbedf470993b2e020ac1d3fdd61b8d0d816ff0c2ad59894283594ad 0.2s done
+#21 naming to docker.io/library/driftline-app:dev 0.0s done
+#21 unpacking to docker.io/library/driftline-app:dev 0.1s done
+#21 DONE 2.0s
+
+#22 [migrate] resolving provenance for metadata file
+#22 DONE 0.1s
+
+#23 [driftline] resolving provenance for metadata file
+#23 DONE 0.0s
+
+#24 [sandbox] resolving provenance for metadata file
+#24 DONE 0.1s
+ Image driftline-app:dev Built 
+ Image driftline-app:dev Built 
+ Image driftline-sandbox:dev Built 
+ Network driftline_default Creating 
+ Network driftline_default Creating 
+ Network driftline_default Created 
+ Network driftline_default Created 
+ Container driftline-kafka-1 Creating 
+ Container driftline-postgres-1 Creating 
+ Container driftline-postgres-1 Created 
+ Container driftline-migrate-1 Creating 
+ Container driftline-kafka-1 Created 
+ Container driftline-kafka-init-1 Creating 
+ Container driftline-migrate-1 Created 
+ Container driftline-kafka-init-1 Created 
+ Container driftline-driftline-1 Creating 
+ Container driftline-driftline-1 Created 
+ Container driftline-sandbox-1 Creating 
+ Container driftline-sandbox-1 Created 
+ Container driftline-postgres-1 Starting 
+ Container driftline-kafka-1 Starting 
+ Container driftline-postgres-1 Started 
+ Container driftline-postgres-1 Waiting 
+ Container driftline-kafka-1 Started 
+ Container driftline-kafka-1 Waiting 
+ Container driftline-postgres-1 Healthy 
+ Container driftline-migrate-1 Starting 
+ Container driftline-migrate-1 Started 
+ Container driftline-kafka-1 Healthy 
+ Container driftline-kafka-init-1 Starting 
+ Container driftline-kafka-init-1 Started 
+ Container driftline-migrate-1 Waiting 
+ Container driftline-kafka-init-1 Waiting 
+ Container driftline-migrate-1 Exited 
+ Container driftline-kafka-init-1 Exited 
+ Container driftline-driftline-1 Starting 
+ Container driftline-driftline-1 Started 
+ Container driftline-driftline-1 Waiting 
+ Container driftline-driftline-1 Healthy 
+ Container driftline-sandbox-1 Starting 
+ Container driftline-sandbox-1 Started 
+waiting for the stack (sandbox up implies a healthy Driftline)...
+NAME                    IMAGE                                                                                        COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+driftline-driftline-1   driftline-app:dev                                                                            "java -javaagent:/ap…"   driftline   47 seconds ago   Up 20 seconds (healthy)   127.0.0.1:8080->8080/tcp
+driftline-kafka-1       apache/kafka:4.2.2@sha256:1213eb3943d551e5ed1fca7a4e109001cee35770b66a02a0c37a8964efe09b69   "/__cacert_entrypoin…"   kafka       48 seconds ago   Up 46 seconds (healthy)   9092/tcp
+driftline-postgres-1    postgres:17@sha256:846a7ddaa67a4b354ae1d21087b683901aa6113a4ed626d3787cfbf6c85e3e07          "bash -c 'install -d…"   postgres    48 seconds ago   Up 46 seconds (healthy)   5432/tcp
+driftline-sandbox-1     driftline-sandbox:dev                                                                        "bash -c 'export JAV…"   sandbox     47 seconds ago   Up 3 seconds (healthy)    127.0.0.1:8085->8085/tcp
+ Container driftline-prometheus-1 Creating 
+ Container driftline-prometheus-1 Created 
+ Container driftline-prometheus-1 Starting 
+ Container driftline-prometheus-1 Started 
+load: step s50 at 50 events/s for 600 s
+load: {"label":"s50","offered_rate":50.0,"seconds":600,"schedule_seconds":600.0,"arrivals":30000,"sent":30000,"accepted":29829,"rejected":0,"transport_errors":171,"skipped":0,"still_in_flight":0,"max_in_flight":442,"statuses":{"202":29829},"first_rejections":[],"http_p50_ms":8.10,"http_p99_ms":5022.11,"http_max_ms":9467.71,"cpu_seconds":134.8}
+step s50: offered 50.0/s, consumed 50.02597293199303/s, lag slope 0.05194805194805195, p50 0.02027034435106383 s, p99 3.0628615190039046 s, swap streak 2 s, largest sample gap 1 s -> not sustained: transport_errors=171
+load: no step was sustained
+pii-scan: the Compose logs: clean
+pii-scan: the Kafka topic (29830 records): clean
+pii-scan: the database outside the vault: clean
+pii-scan: the vault holds 9943 encrypted contacts
+pii-scan: no raw customer contact outside the vault

@@ -21,9 +21,23 @@ python3 -I -c '
 import json, sys
 print(json.dumps(json.load(open(sys.argv[1])) + json.load(open(sys.argv[2]))))
 ' "$work/runs-ci.yml.json" "$work/runs-nightly.yml.json" > "$work/runs.json"
+# A run with no summary artifact (before Shift 10, or expired) is skipped; a run that has some must yield all of them,
+# so a failed download (GitHub's API is sometimes refused or cut off) is tried again and then fails the count, rather
+# than silently leaving the run out.
 for id in $(python3 -I -c 'import json, sys; [print(r["databaseId"]) for r in json.load(open(sys.argv[1]))]' \
         "$work/runs.json"); do
-    gh run download "$id" --pattern 'sim-summary-*' --dir "$work/artifacts/$id" > /dev/null 2>&1 || true
+    want=$(gh api "repos/{owner}/{repo}/actions/runs/$id/artifacts?per_page=100" \
+        --jq '[.artifacts[] | select((.name | startswith("sim-summary-")) and (.expired | not))] | length')
+    [ "$want" -eq 0 ] && continue
+    for attempt in 1 2 3 4; do
+        rm -rf "$work/artifacts/$id"
+        gh run download "$id" --pattern 'sim-summary-*' --dir "$work/artifacts/$id" > /dev/null 2>&1 || true
+        # one summary.json per artifact (a lone artifact lands straight in the run's directory)
+        got=$(find "$work/artifacts/$id" -name summary.json 2> /dev/null | wc -l)
+        [ "$got" -eq "$want" ] && break
+        [ "$attempt" -eq 4 ] && { echo "seed-count: run $id: $got of $want summaries downloaded" >&2; exit 1; }
+        sleep $((attempt * 15))
+    done
 done
 python3 scripts/seed-count.py "$work/runs.json" "$work/artifacts" "$OUTDIR/sim-summaries" \
     "$OUTDIR/seed-count.json" "$OUTDIR/seed-count.md"

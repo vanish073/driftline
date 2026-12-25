@@ -1,0 +1,243 @@
+{
+  "containers": {
+    "driftline-driftline-1": {
+      "max_cores": 3.297,
+      "mean_cores": 1.237,
+      "samples": 42
+    },
+    "driftline-kafka-1": {
+      "max_cores": 2.547,
+      "mean_cores": 1.278,
+      "samples": 42
+    },
+    "driftline-postgres-1": {
+      "max_cores": 2.356,
+      "mean_cores": 0.815,
+      "samples": 42
+    },
+    "driftline-prometheus-1": {
+      "max_cores": 0.759,
+      "mean_cores": 0.065,
+      "samples": 42
+    },
+    "driftline-sandbox-1": {
+      "max_cores": 1.187,
+      "mean_cores": 0.198,
+      "samples": 42
+    }
+  },
+  "generator": {
+    "accepted": 15542,
+    "arrivals": 30000,
+    "cpu_seconds": 649.4,
+    "first_rejections": [],
+    "http_max_ms": 31984.17,
+    "http_p50_ms": 2450.51,
+    "http_p99_ms": 24538.29,
+    "label": "s50",
+    "max_in_flight": 1024,
+    "offered_rate": 50.0,
+    "rejected": 0,
+    "schedule_seconds": 600.0,
+    "seconds": 600,
+    "sent": 28560,
+    "skipped": 1440,
+    "statuses": {
+      "202": 15542
+    },
+    "still_in_flight": 0,
+    "transport_errors": 13018
+  },
+  "jvm": {
+    "gc_pause_max_s": 42.613,
+    "gc_pause_total_s": 39.88519692168401,
+    "machine_cpu_max_share": 0.8964285714285714,
+    "process_cpu_avg_share_of_machine": 0.13009641556028217,
+    "process_cpu_max_share_of_machine": 0.4285714285714286
+  },
+  "machine": {
+    "busiest_second": 1795630575,
+    "busy_cores_at_busiest": 12.0,
+    "containers_cores_at_busiest": {
+      "driftline-driftline-1": 2.617,
+      "driftline-kafka-1": 0.841,
+      "driftline-postgres-1": 2.356,
+      "driftline-prometheus-1": 0.759,
+      "driftline-sandbox-1": 1.187
+    },
+    "cores": 12,
+    "generator_cores_step_mean": 1.082,
+    "largest_sample_gap_s": 2,
+    "vmstat_samples": 587,
+    "window_max_run_queue": 102,
+    "window_min_idle_cpu_pct": 0
+  },
+  "prometheus": {
+    "consumer_client_lag_max": 27.0,
+    "consumer_client_lag_series": [
+      [
+        1795630479,
+        0.0
+      ],
+      [
+        1795630494,
+        0.0
+      ],
+      [
+        1795630509,
+        0.0
+      ],
+      [
+        1795630524,
+        11.0
+      ],
+      [
+        1795630554,
+        0.0
+      ],
+      [
+        1795630569,
+        27.0
+      ],
+      [
+        1795630599,
+        0.0
+      ],
+      [
+        1795630614,
+        22.0
+      ],
+      [
+        1795630629,
+        0.0
+      ],
+      [
+        1795630644,
+        0.0
+      ],
+      [
+        1795630659,
+        0.0
+      ],
+      [
+        1795630674,
+        0.0
+      ],
+      [
+        1795630689,
+        0.0
+      ],
+      [
+        1795630704,
+        0.0
+      ],
+      [
+        1795630719,
+        0.0
+      ],
+      [
+        1795630734,
+        0.0
+      ],
+      [
+        1795630749,
+        0.0
+      ],
+      [
+        1795630764,
+        0.0
+      ]
+    ],
+    "consumer_lag_max": 618.0,
+    "consumer_lag_series": [
+      [
+        1795630479,
+        93.0
+      ],
+      [
+        1795630494,
+        241.0
+      ],
+      [
+        1795630509,
+        241.0
+      ],
+      [
+        1795630524,
+        240.0
+      ],
+      [
+        1795630554,
+        144.0
+      ],
+      [
+        1795630569,
+        302.0
+      ],
+      [
+        1795630599,
+        236.0
+      ],
+      [
+        1795630614,
+        618.0
+      ],
+      [
+        1795630629,
+        0.0
+      ],
+      [
+        1795630644,
+        1.0
+      ],
+      [
+        1795630659,
+        4.0
+      ],
+      [
+        1795630674,
+        2.0
+      ],
+      [
+        1795630689,
+        17.0
+      ],
+      [
+        1795630704,
+        3.0
+      ],
+      [
+        1795630719,
+        0.0
+      ],
+      [
+        1795630734,
+        6.0
+      ],
+      [
+        1795630749,
+        118.0
+      ],
+      [
+        1795630764,
+        269.0
+      ]
+    ],
+    "consumer_lag_slope_per_s": -0.6485020890745844,
+    "event_to_match_p50_s": 0.30857294784285744,
+    "event_to_match_p99_s": 48.876727826635,
+    "events_consumed_per_s": 36.769578995020375,
+    "ingest_accepted_per_s": 36.77320054323223
+  },
+  "swap": {
+    "longest_swap_in_streak_s": 4,
+    "swap_in_streak_threshold_kb_per_s": 256,
+    "swap_in_total_kb": 19032
+  },
+  "verdict": "not sustained: transport_errors=13018; skipped=1440",
+  "window": {
+    "from": 1795630464,
+    "seconds": 300,
+    "to": 1795630764
+  }
+}

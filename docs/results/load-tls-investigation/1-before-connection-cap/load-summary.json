@@ -1,0 +1,30 @@
+{
+  "at_50pct": {
+    "event_to_match_p50_s": 0.019324867166666666,
+    "event_to_match_p99_s": 0.08931278410370366,
+    "events_consumed_per_s": 11.754071823565196,
+    "offered_rate": 12.0,
+    "verdict": "sustained"
+  },
+  "at_80pct": {
+    "event_to_match_p50_s": 0.020756107362284355,
+    "event_to_match_p99_s": 0.066409813,
+    "events_consumed_per_s": 19.622948675087574,
+    "offered_rate": 20.0,
+    "verdict": "sustained"
+  },
+  "definition": "sustained: over the last 5 minutes of a 10-minute step, consumer lag (end offsets minus stored offsets, D83) did not grow and the generator saw no rejection, error, skip or unanswered request (DESIGN \u00a717)",
+  "highest_sustained_offered_rate": 25,
+  "steps": [
+    {
+      "rate": 25,
+      "result": "sustained"
+    },
+    {
+      "rate": 50,
+      "result": "not_sustained"
+    }
+  ],
+  "stopped_by": "not_sustained",
+  "stopped_by_means": "the limit lies between the highest sustained rate and the next step"
+}

@@ -186,15 +186,15 @@ slow the arrivals and hide its own latency) sends signed gateway webhooks and me
 ingest API to the Compose stack, stepping the rate up 10 minutes at a time (D82).
 
 <!-- results:load -->
-**Highest sustained rate: 50 events/s** (the limit lies between 50 events/s and the next step, 100 events/s). Each step ran 10 minutes; the columns describe its last 5.
+**Highest sustained rate: 50 events/s** (a step after 50 events/s was invalid, so 50 events/s is only a lower bound). Each step ran 10 minutes; the columns describe its last 5.
 
 | Offered (events/s) | Result | Consumed (events/s) | Event-to-match p50 | p99 | Requests accepted | Largest backlog (records) | Longest GC pause |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 25 | sustained | 25.0 | 15 ms | 46 ms | 15,000 of 15,000 | 2 | 0.10 s |
-| 50 | sustained | 50.0 | 28 ms | 1.5 s | 30,000 of 30,000 | 37 | 0.18 s |
-| 100 | not sustained: consumer lag grew 3.14 records/s | 99.9 | 1.1 s | 38.3 s | 60,000 of 60,000 | 2,889 | 1.29 s |
-| 25 (50% of 50) | sustained | 25.0 | 17 ms | 2.7 s | 15,000 of 15,000 | 57 | 0.21 s |
-| 40 (80% of 50) | sustained | 39.8 | 26 ms | 2.0 s | 24,000 of 24,000 | 71 | 0.19 s |
+| 25 | sustained | 25.0 | 19 ms | 2.2 s | 15,000 of 15,000 | 17 | 0.15 s |
+| 50 | sustained | 50.0 | 17 ms | 457 ms | 30,000 of 30,000 | 15 | 0.03 s |
+| 100 | INVALID: the machine swapped in at least 256 KB/s for 5 s in a row | 99.6 | 526 ms | 5.2 s | 59,488 of 60,000 | 409 | 0.94 s |
+| 25 (50% of 50) | INVALID: the machine swapped in at least 256 KB/s for 6 s in a row | 25.0 | 17 ms | 572 ms | 14,920 of 15,000 | 8 | 0.10 s |
+| 40 (80% of 50) | sustained | 40.0 | 16 ms | 563 ms | 24,000 of 24,000 | 13 | 0.08 s |
 
 *Sustained:* over the last 5 minutes of a 10-minute step, consumer lag (end offsets minus stored offsets, D83) did not grow and the generator saw no rejection, error, skip or unanswered request (DESIGN §17).
 
@@ -203,11 +203,14 @@ Setup: host: Linux 6.6.87.2-microsoft-standard-WSL2, 12 cores, 3 GB RAM; Compose
 *Raw output: [`load-summary.json`](docs/results/load-summary.json), `docs/results/load-step-*.json`, `docs/results/load-p99-*.json`, [`load-test.txt`](docs/results/load-test.txt). Written by `scripts/load-test.sh`, `scripts/load-evaluate.py`; rendered by `scripts/render-results`.*
 <!-- /results:load -->
 
-The first step and the re-run at 50% of the highest sustained rate offered the same 25 events/s and got about the
-same p50, but the re-run, which came right after the overloaded 100 events/s step, had a far higher p99. On this
-laptop the tail varies that much between runs of one rate, so both are reported rather than the better one. The step
-records also carry the GC pauses and the machine's busiest second, which separate a tail the machine caused from one
-Driftline caused (D82). Event-to-match runs from ingest's receipt of an event to the matcher commit that applied it
+This run, on the TLS build (every link encrypted since Shift 11, D100), is the one of four that sustained 50 events/s.
+The other three failed at 50 events/s with 575, 9,069 and 171 requests unanswered, each time when the laptop ran short
+of memory: with TLS on every link, Kafka, PostgreSQL and Driftline all need more CPU and memory than before
+([`load-tls-investigation/`](docs/results/load-tls-investigation/README.md), D107). v1.0, without TLS, sustained 50
+events/s on the same laptop. So 50 events/s is at the edge of this machine, and 25 events/s was sustained in every
+full run. The tail varies between steps as well: this run's 25 events/s step had a p99 of 2.2 s and its 50 events/s
+step 457 ms, so each is reported as measured rather than the better one. The step records also carry the GC pauses
+and the machine's busiest second, which separate a tail the machine caused from one Driftline caused (D82). Event-to-match runs from ingest's receipt of an event to the matcher commit that applied it
 (every applied event, D78).
 
 ### How soon a break is found
@@ -255,24 +258,27 @@ the `xid8` horizon so that no in-flight transaction is skipped.
 <!-- results:hot-accounts -->
 | Strategy | Concurrent writers | Commits/s | Commit p50 | Commit p99 | Balance read p50 | Balance read p99 | Errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ROW_LOCK | 1 | 152.4 | 5.7 ms | 16.0 ms | 1.7 ms | 6.2 ms | 0 |
-| ROW_LOCK | 4 | 252.2 | 14.6 ms | 37.0 ms | 2.3 ms | 9.7 ms | 0 |
-| ROW_LOCK | 16 | 277.7 | 41.8 ms | 252 ms | 1.8 ms | 7.7 ms | 0 |
-| ROW_LOCK | 64 | 202.2 | 250 ms | 1165 ms | 2.7 ms | 13.9 ms | 0 |
-| APPEND_SNAPSHOT | 1 | 217.6 | 4.0 ms | 12.3 ms | 2.0 ms | 7.5 ms | 0 |
-| APPEND_SNAPSHOT | 4 | 524.2 | 5.7 ms | 32.2 ms | 3.8 ms | 11.4 ms | 0 |
-| APPEND_SNAPSHOT | 16 | 974.7 | 13.7 ms | 61.0 ms | 11.1 ms | 67.8 ms | 0 |
-| APPEND_SNAPSHOT | 64 | 1360.5 | 39.4 ms | 149 ms | 33.3 ms | 138 ms | 0 |
+| ROW_LOCK | 1 | 230.9 | 3.9 ms | 9.7 ms | 1.1 ms | 3.2 ms | 0 |
+| ROW_LOCK | 4 | 286.9 | 12.2 ms | 37.5 ms | 1.6 ms | 4.9 ms | 0 |
+| ROW_LOCK | 16 | 242.2 | 46.6 ms | 306 ms | 2.1 ms | 15.0 ms | 0 |
+| ROW_LOCK | 64 | 240.1 | 209 ms | 980 ms | 2.1 ms | 8.7 ms | 0 |
+| APPEND_SNAPSHOT | 1 | 196.6 | 4.6 ms | 12.3 ms | 2.3 ms | 7.8 ms | 0 |
+| APPEND_SNAPSHOT | 4 | 495.6 | 7.5 ms | 17.9 ms | 4.4 ms | 16.2 ms | 0 |
+| APPEND_SNAPSHOT | 16 | 1046.9 | 14.0 ms | 34.8 ms | 10.8 ms | 35.1 ms | 0 |
+| APPEND_SNAPSHOT | 64 | 1067.2 | 47.7 ms | 269 ms | 32.1 ms | 316 ms | 0 |
 
-Setup: host: Linux 6.6.87.2-microsoft-standard-WSL2, 12 cores, 3915 MB RAM, swap used at start 296 MB; postgres: PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu; container memory 768 MB; shared_buffers=128MB, fsync=on, synchronous_commit=on, isolation READ COMMITTED; runs: 5 s warm-up then 20 s measured, per strategy and writer count; one merchant, distinct captures; a reader every 50 ms; APPEND_SNAPSHOT snapshots every 1 s.
+Setup: host: Linux 6.6.87.2-microsoft-standard-WSL2, 12 cores, 3915 MB RAM, swap used at start 412 MB; postgres: PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu; container memory 768 MB; shared_buffers=128MB, fsync=on, synchronous_commit=on, isolation READ COMMITTED; runs: 5 s warm-up then 20 s measured, per strategy and writer count; one merchant, distinct captures; a reader every 50 ms; APPEND_SNAPSHOT snapshots every 1 s.
 
 *Raw output: [`hot-accounts.csv`](docs/results/hot-accounts.csv), [`hot-accounts.txt`](docs/results/hot-accounts.txt), [`hot-accounts.svg`](docs/results/hot-accounts.svg). Written by `scripts/hot-accounts.sh`, `scripts/hot-accounts-chart.py`; rendered by `scripts/render-results`.*
 <!-- /results:hot-accounts -->
 
 ![Commits per second by strategy and concurrent writers](docs/results/hot-accounts.svg)
 
-`ROW_LOCK` peaks at 16 writers, because every writer queues on one row; `APPEND_SNAPSHOT` keeps scaling and pays at
-read time instead. Driftline's default is `APPEND_SNAPSHOT`.
+`ROW_LOCK` stops scaling after 4 writers (about 290 commits a second), because every writer queues on one row, and
+its p99 commit latency reaches about a second at 64 writers; `APPEND_SNAPSHOT` keeps scaling to 16 writers (about
+1,050 a second, more than three times `ROW_LOCK`'s best) and pays at read time instead. Driftline's default is
+`APPEND_SNAPSHOT`. Runs on this laptop vary: an earlier run (in git history, at tag `v1.0`) had `ROW_LOCK` peak at 16
+writers and `APPEND_SNAPSHOT` at 1,360 a second, and the order of the two never changed.
 
 ### Breaks resolved without a person
 
@@ -344,29 +350,36 @@ merchants, about 2,000 orders over 5 days of faults and 7 of draining; 200,000 f
 <!-- results:seeds -->
 | Profile | Campaign seeds | With zero violations | With a violation |
 |---|---:|---:|---:|
-| nightly | 965,600 | 965,593 | 7 |
-| pr | 1,210,000 | 1,210,000 | 0 |
-| **total** | **2,175,600** | **2,175,593** | **7** |
+| nightly | 6,560,600 | 6,560,593 | 7 |
+| pr | 6,955,000 | 6,954,999 | 1 |
+| **total** | **13,515,600** | **13,515,592** | **8** |
 
-Fresh seeds with no planted bug, from 8 GitHub Actions runs' campaign shards and 10,000 seeds run locally. Real bugs the simulator found: **12** (`docs/BUGS.md`; canaries are not bugs).
+Fresh seeds with no planted bug, from 61 GitHub Actions runs' campaign shards and 10,000 seeds run locally. Real bugs the simulator found: **12** (`docs/BUGS.md`; canaries are not bugs).
 
 *Raw output: [`seed-count.json`](docs/results/seed-count.json), [`seed-count.md`](docs/results/seed-count.md). Written by `scripts/seed-count.sh`, `scripts/seed-count.py`; rendered by `scripts/render-results`.*
 <!-- /results:seeds -->
 
-Of the seven seeds with a violation, two were [BUG-012](docs/BUGS.md), a real bug in the dispatcher, fixed with a
-unit test and a regression seed. Five were errors in the simulator's own drain check (D87, D90). It called a message
-undelivered in three situations, each time wrongly:
+Of the eight seeds with a violation, two were [BUG-012](docs/BUGS.md), a real bug in the dispatcher, fixed with a
+unit test and a regression seed. Six were errors in the simulator's own drain check (D87, D90, D104). It called work
+unfinished in four situations, each time wrongly:
 
 - Driftline had taken the message, and only its replies were lost.
 - Driftline had taken the message, and every answer it gave was the 503 of a lost log acknowledgement.
 - The faulty bank feed released the message moments before the run ended.
+- The faulty bank feed released a settlement file moments before the run ended, and its record reached the log too
+  late to be processed (D104).
 
 Seeds are counted on whatever commit their run used ([`seed-count.md`](docs/results/seed-count.md) lists every shard
 and its commit). The last three 200,000-seed `nightly` campaigns ran Driftline's final code. Run 45341082943 had no
 failing seed. Run 45420779430 had one, the D90 drain-check error. The fix changes only the drain check's verdict at the
 end of a run and draws no randomness, so every seed runs as before, and that seed now passes. Run 45478126889, on the
-final commit with the fix, had no failing seed, and its canary matrix caught every canary on both profiles. CI's
-per-pull-request runs before Shift 10 saved no summaries and are not counted.
+final commit with the fix, had no failing seed, and its canary matrix caught every canary on both profiles. Since
+then, 11,340,000 more seeds have run, from the scheduled campaign on `main` each night and the 10,000 `pr` seeds of
+every pull request and push to `main`, the Shift 11 security work included. One seed failed: the D104 drain-check
+error, in run 49256404090. Its fix, like D90's, changes only the verdict at the end of a run, so every seed runs as
+before, and that seed now passes. Five scheduled campaigns each lost a 20,000-seed `pr` shard when the campaign
+driver ran out of memory (D103), and one lost a shard to a GitHub failure; a shard that wrote no summary is not
+counted. CI's per-pull-request runs before Shift 10 saved no summaries and are not counted.
 
 ### Canaries: measuring the simulator
 
