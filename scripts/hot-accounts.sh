@@ -29,9 +29,15 @@ trap cleanup EXIT
 
 mkdir -p "$OUTDIR"
 OUTDIR=$(cd "$OUTDIR" && pwd)
+# the init script reads the application's password from a file, as in Compose (D97)
+mkdir -p "$work/pg-secrets"
+printf '%s' "$app_password" > "$work/pg-secrets/app-password"
+chmod 755 "$work/pg-secrets"
+chmod 644 "$work/pg-secrets/app-password"
 docker run -d --name "$name" --memory 768m -p "127.0.0.1:$PORT:5432" \
-    -e POSTGRES_DB=driftline -e POSTGRES_PASSWORD="$admin_password" -e DRIFTLINE_DB_PASSWORD="$app_password" \
+    -e POSTGRES_DB=driftline -e POSTGRES_PASSWORD="$admin_password" \
     -v "$PWD/deploy/compose/postgres-init.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro" \
+    -v "$work/pg-secrets:/run/secrets/postgres:ro" \
     "$POSTGRES" -c shared_buffers=128MB -c max_connections=100 > /dev/null
 # the image restarts the server once after running the init script: wait until the DML login can connect
 for _ in $(seq 1 60); do

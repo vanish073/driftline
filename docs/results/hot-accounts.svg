@@ -17,16 +17,16 @@
 <text x="480.0" y="358" text-anchor="middle" font-size="11" fill="#555">64</text>
 <text x="275.0" y="378" text-anchor="middle" font-size="12" fill="#333">concurrent writers on one merchant</text>
 <text x="18.0" y="195.0" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 18.0 195.0)">transactions / s</text>
-<path d="M70.0,308.4 L206.7,264.0 L343.3,198.7 L480.0,142.7" fill="none" stroke="#2471a3" stroke-width="2.5"/>
-<circle cx="70.0" cy="308.4" r="3.5" fill="#2471a3"/>
-<circle cx="206.7" cy="264.0" r="3.5" fill="#2471a3"/>
-<circle cx="343.3" cy="198.7" r="3.5" fill="#2471a3"/>
-<circle cx="480.0" cy="142.7" r="3.5" fill="#2471a3"/>
-<path d="M70.0,317.9 L206.7,303.4 L343.3,299.7 L480.0,310.7" fill="none" stroke="#c0392b" stroke-width="2.5"/>
-<circle cx="70.0" cy="317.9" r="3.5" fill="#c0392b"/>
-<circle cx="206.7" cy="303.4" r="3.5" fill="#c0392b"/>
-<circle cx="343.3" cy="299.7" r="3.5" fill="#c0392b"/>
-<circle cx="480.0" cy="310.7" r="3.5" fill="#c0392b"/>
+<path d="M70.0,311.5 L206.7,268.1 L343.3,188.2 L480.0,185.3" fill="none" stroke="#2471a3" stroke-width="2.5"/>
+<circle cx="70.0" cy="311.5" r="3.5" fill="#2471a3"/>
+<circle cx="206.7" cy="268.1" r="3.5" fill="#2471a3"/>
+<circle cx="343.3" cy="188.2" r="3.5" fill="#2471a3"/>
+<circle cx="480.0" cy="185.3" r="3.5" fill="#2471a3"/>
+<path d="M70.0,306.5 L206.7,298.4 L343.3,304.9 L480.0,305.2" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+<circle cx="70.0" cy="306.5" r="3.5" fill="#c0392b"/>
+<circle cx="206.7" cy="298.4" r="3.5" fill="#c0392b"/>
+<circle cx="343.3" cy="304.9" r="3.5" fill="#c0392b"/>
+<circle cx="480.0" cy="305.2" r="3.5" fill="#c0392b"/>
 <text x="755.0" y="30" text-anchor="middle" font-size="15" font-weight="600">p99 commit latency</text>
 <line x1="550.0" y1="340.0" x2="960.0" y2="340.0" stroke="#e5e5e5"/>
 <text x="542.0" y="344.0" text-anchor="end" font-size="11" fill="#555">0</text>
@@ -44,16 +44,16 @@
 <text x="960.0" y="358" text-anchor="middle" font-size="11" fill="#555">64</text>
 <text x="755.0" y="378" text-anchor="middle" font-size="12" fill="#333">concurrent writers on one merchant</text>
 <text x="498.0" y="195.0" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 498.0 195.0)">milliseconds</text>
-<path d="M550.0,338.2 L686.7,335.3 L823.3,331.2 L960.0,318.4" fill="none" stroke="#2471a3" stroke-width="2.5"/>
+<path d="M550.0,338.2 L686.7,337.4 L823.3,334.9 L960.0,301.0" fill="none" stroke="#2471a3" stroke-width="2.5"/>
 <circle cx="550.0" cy="338.2" r="3.5" fill="#2471a3"/>
-<circle cx="686.7" cy="335.3" r="3.5" fill="#2471a3"/>
-<circle cx="823.3" cy="331.2" r="3.5" fill="#2471a3"/>
-<circle cx="960.0" cy="318.4" r="3.5" fill="#2471a3"/>
-<path d="M550.0,337.7 L686.7,334.6 L823.3,303.4 L960.0,171.0" fill="none" stroke="#c0392b" stroke-width="2.5"/>
-<circle cx="550.0" cy="337.7" r="3.5" fill="#c0392b"/>
+<circle cx="686.7" cy="337.4" r="3.5" fill="#2471a3"/>
+<circle cx="823.3" cy="334.9" r="3.5" fill="#2471a3"/>
+<circle cx="960.0" cy="301.0" r="3.5" fill="#2471a3"/>
+<path d="M550.0,338.6 L686.7,334.6 L823.3,295.7 L960.0,197.9" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+<circle cx="550.0" cy="338.6" r="3.5" fill="#c0392b"/>
 <circle cx="686.7" cy="334.6" r="3.5" fill="#c0392b"/>
-<circle cx="823.3" cy="303.4" r="3.5" fill="#c0392b"/>
-<circle cx="960.0" cy="171.0" r="3.5" fill="#c0392b"/>
+<circle cx="823.3" cy="295.7" r="3.5" fill="#c0392b"/>
+<circle cx="960.0" cy="197.9" r="3.5" fill="#c0392b"/>
 <rect x="630" y="402" width="14" height="4" fill="#2471a3"/>
 <text x="650" y="407" font-size="12" fill="#333">APPEND_SNAPSHOT</text>
 <rect x="800" y="402" width="14" height="4" fill="#c0392b"/>

@@ -1,15 +1,15 @@
 {
   "at_50pct": {
-    "event_to_match_p50_s": 0.016557042141732287,
-    "event_to_match_p99_s": 2.7384393318066587,
-    "events_consumed_per_s": 25.014126822009064,
+    "event_to_match_p50_s": 0.017105408781690142,
+    "event_to_match_p99_s": 0.5723991329852962,
+    "events_consumed_per_s": 25.00386024509047,
     "offered_rate": 25.0,
-    "verdict": "sustained"
+    "verdict": "INVALID: the machine swapped in at least 256 KB/s for 6 s in a row"
   },
   "at_80pct": {
-    "event_to_match_p50_s": 0.025740972373085338,
-    "event_to_match_p99_s": 2.0020220189030113,
-    "events_consumed_per_s": 39.84852366729957,
+    "event_to_match_p50_s": 0.016479821505505508,
+    "event_to_match_p99_s": 0.5627961246802639,
+    "events_consumed_per_s": 40.001544054687606,
     "offered_rate": 40.0,
     "verdict": "sustained"
   },
@@ -26,9 +26,9 @@
     },
     {
       "rate": 100,
-      "result": "not_sustained"
+      "result": "invalid"
     }
   ],
-  "stopped_by": "not_sustained",
-  "stopped_by_means": "the limit lies between the highest sustained rate and the next step"
+  "stopped_by": "invalid_step",
+  "stopped_by_means": "the next step was INVALID (the machine paused or swapped), so the limit was not found: the highest sustained rate is only a lower bound"
 }
