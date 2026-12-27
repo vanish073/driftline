@@ -145,6 +145,11 @@ class ApplicationSmokeIT {
                 .isIn(401, 403);
         assertThat(send(HttpRequest.newBuilder(metrics).header("Authorization", "Bearer " + TOKEN).GET())
                 .statusCode()).isIn(401, 403);
+        // D108 (GHSA-qrf8-rpgm-gx6r): a trailing slash must not slip past the endpoint's own rule to the API's
+        // "any authenticated caller" rule
+        URI slashed = URI.create(management + "/actuator/prometheus/");
+        assertThat(send(HttpRequest.newBuilder(slashed).header("Authorization", "Bearer " + TOKEN).GET())
+                .statusCode()).isIn(401, 403, 404);
         HttpResponse<String> scrape = send(HttpRequest.newBuilder(metrics)
                 .header("Authorization", "Bearer test-only-metrics-token").GET());
         assertThat(scrape.statusCode()).isEqualTo(200);
