@@ -138,8 +138,10 @@ jobs:
       matrix:
         include:
           # The seed range in units of 10^17: a literal 3 x 10^17 here would reach the shell as 3E+17.
+          # pr: 1,500 seeds (D109). C04, C06 and C11 take about 100 seeds on average, so a budget of 500 missed
+          # about one night in 55 by chance alone; ci.yml's canaries-quick keeps 500 from seed 1.
           - profile: pr
-            budget: 500
+            budget: 1500
             range: 3
           - profile: nightly
             budget: 100

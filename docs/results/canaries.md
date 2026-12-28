@@ -28,7 +28,9 @@ Seeds to first detection per planted bug, `pr` profile, seeds from 1, budget 500
 
 The nightly workflow's `canary-matrix` job runs every canary on both profiles from fresh seeds each run (the table
 above, and ci.yml's `canaries-quick`, always start at seed 1): `pr` from `3 x 10^17 + run id x 10^4 + 1` with a
-budget of 500 seeds, `nightly` from `4 x 10^17 + run id x 10^4 + 1` with a budget of 100. Nightly run 45341082943
+budget of 1,500 seeds (500 before D109), `nightly` from `4 x 10^17 + run id x 10^4 + 1` with a budget of 100. The
+results of 35 nightly runs, the one that missed C06 at 500 included, are in
+[`canaries-matrix-history-2026-12.txt`](canaries-matrix-history-2026-12.txt). Nightly run 45341082943
 (commit b624a8b, 2026-11-24) caught all eleven canaries on both profiles, each by an expected invariant: on `pr`
 within 1 to 166 seeds, on `nightly` within 1 to 26. Its raw tables, as the job wrote them:
 [`pr`](canaries-matrix-run-45341082943-pr.md), [`nightly`](canaries-matrix-run-45341082943-nightly.md).
