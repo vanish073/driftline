@@ -152,7 +152,7 @@ A **shift** is one focused working session. The shifts run in order. Each one en
 
 ## Shift 5: Matcher with watermarks and one-to-one breaks (M3, part 1, in the simulator)
 
-**Read:** DESIGN §5, §6.1–6.3, §6.5, §6.6, §8.2 (detection side only).
+**Read:** DESIGN §5, §6.1–6.3, §6.5, §8.2 (detection side only).
 
 **Build**
 - Keyed state per partition (write-through cache, load on assignment, eviction of closed payments).
